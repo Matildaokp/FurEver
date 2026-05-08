@@ -216,7 +216,7 @@ def handle(request, post_data=None):
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>FurEver — Найди друга на всю жизнь</title>
 
 <style>
@@ -258,17 +258,13 @@ header {{
     background-clip: text;
 }}
 
-.logo span {{
-    background: none;
-    -webkit-text-fill-color: #ff9a44;
+/* Desktop Navigation */
+.desktop-nav {{
+    display: flex;
+    gap: 30px;
 }}
 
-nav {{
-    display:flex;
-    gap:30px;
-}}
-
-nav a {{
+.desktop-nav a {{
     text-decoration:none;
     color:#555;
     font-weight:600;
@@ -276,8 +272,78 @@ nav a {{
     font-size:14px;
 }}
 
-nav a:hover {{
+.desktop-nav a:hover {{
     color: #4facfe;
+}}
+
+/* Hamburger Menu Button */
+.hamburger {{
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    gap: 5px;
+    z-index: 1001;
+}}
+
+.hamburger span {{
+    width: 25px;
+    height: 3px;
+    background: #555;
+    border-radius: 3px;
+    transition: 0.3s;
+}}
+
+/* Mobile Navigation */
+.mobile-nav {{
+    display: none;
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 80%;
+    max-width: 300px;
+    height: 100vh;
+    background: white;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+    z-index: 999;
+    flex-direction: column;
+    padding: 80px 30px 30px;
+    transition: left 0.3s ease;
+    gap: 20px;
+}}
+
+.mobile-nav.open {{
+    left: 0;
+}}
+
+.mobile-nav a {{
+    text-decoration: none;
+    color: #555;
+    font-weight: 600;
+    font-size: 18px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    transition: 0.3s;
+}}
+
+.mobile-nav a:hover {{
+    color: #4facfe;
+    padding-left: 10px;
+}}
+
+/* Overlay */
+.overlay {{
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+}}
+
+.overlay.active {{
+    display: block;
 }}
 
 .social-icons {{
@@ -742,32 +808,72 @@ footer {{
     color: white;
 }}
 
-@media (max-width: 768px) {{
+/* Mobile Responsive Styles */
+@media (max-width: 992px) {{
+    .desktop-nav {{
+        display: none;
+    }}
+    
+    .hamburger {{
+        display: flex;
+    }}
+    
+    .mobile-nav {{
+        display: flex;
+    }}
+    
     header {{
-        flex-direction: column;
-        gap: 15px;
         padding: 15px 20px;
     }}
-    nav {{
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
+    
+    .social-icons {{
+        display: none;
     }}
+    
+    .auth-links a {{
+        margin-left: 10px;
+        font-size: 14px;
+    }}
+}}
+
+@media (max-width: 768px) {{
+    header {{
+        padding: 15px 20px;
+    }}
+    
     .hero-title {{
         font-size: 36px;
     }}
+    
     .section {{
         padding: 40px 20px;
     }}
+    
     .statistics {{
         gap: 30px;
     }}
+    
     .stat-card {{
         padding: 25px 35px;
     }}
+    
     .team-photo {{
         width: 120px;
         height: 120px;
+    }}
+    
+    .hero-subtitle {{
+        font-size: 14px;
+        letter-spacing: 2px;
+    }}
+    
+    .hero-description {{
+        font-size: 16px;
+    }}
+    
+    .btn-primary, .btn-secondary {{
+        padding: 10px 25px;
+        font-size: 14px;
     }}
 }}
 </style>
@@ -777,24 +883,48 @@ footer {{
 
 <header>
     <div class="logo">🐾 FurEver</div>
-    <nav>
+    
+    <!-- Desktop Navigation -->
+    <div class="desktop-nav">
         <a href="#home">Главная</a>
         <a href="/catalog">Каталог</a>
         <a href="#about">О нас</a>
         <a href="#team">Команда</a>
         <a href="#reviews">Отзывы</a>
         <a href="#contact">Контакты</a>
-    </nav>
+    </div>
+    
+    <!-- Hamburger Menu Button -->
+    <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+    
     <div class="social-icons">
         <a href="https://facebook.com" target="_blank">📘</a>
         <a href="https://instagram.com" target="_blank">📷</a>
         <a href="https://twitter.com" target="_blank">🐦</a>
         <a href="https://youtube.com" target="_blank">📺</a>
     </div>
+    
     <div class="auth-links">
         {auth_block}
     </div>
 </header>
+
+<!-- Mobile Navigation Menu -->
+<div class="mobile-nav" id="mobileNav">
+    <a href="#home" onclick="closeMenu()">🏠 Главная</a>
+    <a href="/catalog" onclick="closeMenu()">🐕 Каталог</a>
+    <a href="#about" onclick="closeMenu()">📖 О нас</a>
+    <a href="#team" onclick="closeMenu()">👥 Команда</a>
+    <a href="#reviews" onclick="closeMenu()">⭐ Отзывы</a>
+    <a href="#contact" onclick="closeMenu()">📞 Контакты</a>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
 
 <!-- Hero Section -->
 <div id="home" class="hero">
@@ -971,6 +1101,44 @@ footer {{
 </footer>
 
 <script>
+// Hamburger menu functionality
+const hamburger = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+const overlay = document.getElementById('overlay');
+
+function openMenu() {{
+    mobileNav.classList.add('open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}}
+
+function closeMenu() {{
+    mobileNav.classList.remove('open');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+}}
+
+hamburger.addEventListener('click', () => {{
+    if (mobileNav.classList.contains('open')) {{
+        closeMenu();
+    }} else {{
+        openMenu();
+    }}
+}});
+
+overlay.addEventListener('click', closeMenu);
+
+// Close menu when clicking on a link
+function closeMenuOnLink() {{
+    closeMenu();
+}}
+
+// Add click handlers to mobile nav links
+document.querySelectorAll('.mobile-nav a').forEach(link => {{
+    link.addEventListener('click', closeMenuOnLink);
+}});
+
+// Animation for statistics
 function animateValue(id, start, end, duration, suffix) {{
     suffix = suffix || "";
     let obj = document.getElementById(id);
